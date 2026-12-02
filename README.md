@@ -1,14 +1,5 @@
 🩸 Blood Group Prediction Using Fingerprints
-B.Tech Computer Science & Engineering — Capstone Academic Project
-Department of Computer Science & Engineering | Faculty of Engineering
-Medi-Caps University, Indore (M.P.), India
-Academic Year: August – December 2026
 
-👥 Project Team & Mentorship
-Charvi Sharma — Enrollment No: EN23CS301273
-Deeksha Gupta — Enrollment No: EN23CS301291
-Deshna Shivhare — Enrollment No: EN23CS301300
-Project Supervisor: Prof. Ashish K. Kumawat
 ⚠️ Academic & Medical Disclaimer
 IMPORTANT REGULATORY & CLINICAL NOTICE (SRS Requirement FR-17 / Section 5.2):
 This software is an academic research prototype designed to investigate the computational feasibility of dermatoglyphic pattern recognition using machine learning and deep learning. Fingerprint ridge pattern analysis is NOT an approved, validated, or deterministic clinical substitute for medical serological laboratory testing (antigen–antibody agglutination tests). Model outputs must NEVER be used for blood transfusions, emergency clinical care, prenatal screening, or clinical diagnostics.
@@ -117,7 +108,7 @@ Run the one-command launcher:
 
 cd C:\Users\INDIAN\.gemini\antigravity\scratch\blood_group_prediction
 python run_server.py
-(Or simply double-click start.bat on Windows).
+
 
 Opens the interactive web application in your default browser at http://127.0.0.1:8000.
 Interactive Swagger API Documentation is available at http://127.0.0.1:8000/docs.
