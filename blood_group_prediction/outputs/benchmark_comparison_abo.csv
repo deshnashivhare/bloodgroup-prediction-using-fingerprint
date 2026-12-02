@@ -1,0 +1,4 @@
+Model Name,Target Type,Accuracy (%),Balanced Acc (%),Macro F1,Latency (ms/sample)
+Majority-Class Reference (Dummy),ABO,26.83%,25.00%,0.1058,0.04 ms
+Random Forest (HOG + Texture),ABO,88.81%,88.70%,0.8871,0.21 ms
+FingerprintCNN (Deep Learning),ABO,25.11%,25.00%,0.1004,37.95 ms

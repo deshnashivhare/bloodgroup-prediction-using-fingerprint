@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Group Prediction Using Fingerprints | Medi-Caps University</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩸</text></svg>">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="brand">
+                <div class="brand-icon">🩸</div>
+                <div class="brand-title">
+                    <h1>Blood Group Prediction Using Fingerprints</h1>
+                    <p>Academic Research Prototype — Computational Dermatoglyphics & AI Analysis</p>
+                </div>
+            </div>
+            
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Medical Disclaimer Banner (SRS Requirement FR-17 / Section 5.2) -->
+        <div class="disclaimer-banner">
+            <div class="icon">⚠️</div>
+            <div class="text">
+                <strong>ACADEMIC RESEARCH & CLINICAL SAFETY NOTICE:</strong>
+                This system is an academic research prototype developed to study statistical associations in friction ridge patterns. Fingerprint pattern analysis is <strong>NOT</strong> an approved clinical substitute for laboratory serological blood testing (antigen-antibody agglutination). Predictions must <strong>NEVER</strong> be used for blood transfusions, emergency trauma care, surgery, or clinical diagnostics.
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+            <button class="tab-btn active" data-tab="tab-predict">🔬 Live Prediction & Inspection</button>
+            <button class="tab-btn" data-tab="tab-dataset">📁 Dataset Explorer</button>
+            <button class="tab-btn" data-tab="tab-benchmarks">📊 Model Evaluation Benchmarks</button>
+            <button class="tab-btn" data-tab="tab-research">📖 Literature & Research Context</button>
+        </nav>
+
+        <!-- Alert Container -->
+        <div id="alertBox" class="alert" style="display: none;"></div>
+
+        <!-- TAB 1: Live Prediction -->
+        <section id="tab-predict" class="tab-pane active">
+            <div class="main-grid">
+                
+                <!-- Left Column: Controls & Input -->
+                <div class="col-controls">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">⚙️ Configuration</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="targetSelect">Target Classification Mode:</label>
+                            <select id="targetSelect" class="select-control">
+                                <option value="abo">ABO (4-Class: A, B, AB, O)</option>
+                                <option value="8class">ABO + Rh Factor (8-Class: A+, A-, B+, B-, etc.)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="modelSelect">Prediction Model Architecture:</label>
+                            <select id="modelSelect" class="select-control">
+                                <option value="cnn">FingerprintCNN (Deep Learning)</option>
+                                <option value="random_forest">Random Forest (HOG + Texture Baseline)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">📥 Fingerprint Input</span>
+                        </div>
+
+                        <!-- Dropzone -->
+                        <div id="dropzone" class="dropzone">
+                            <div class="icon">🖨️</div>
+                            <p id="dropzoneText">Drag & drop fingerprint scan here</p>
+                            <span>or click to browse (.BMP, .PNG, .JPG)</span>
+                            <input type="file" id="fileInput" class="file-input" accept=".bmp,.png,.jpg,.jpeg">
+                        </div>
+
+                        <!-- Sample Quick Picker -->
+                        <div style="margin-top: 18px;">
+                            <label class="form-label">Or Select a Sample from Dataset:</label>
+                            <div id="sampleChips" class="sample-chips">
+                                <span style="font-size: 0.8rem; color: var(--muted);">Loading samples...</span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <button id="predictBtn" class="btn-primary" type="button" disabled>
+                                🚀 Analyze Fingerprint & Predict
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Preprocessing & Results -->
+                <div class="col-results">
+                    
+                    <!-- Preprocessing Pipeline Preview -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">🔍 Preprocessing & Ridge Inspection Pipeline</span>
+                            <span style="font-size: 0.8rem; color: var(--muted);">CLAHE + Resizing (128x128)</span>
+                        </div>
+
+                        <div class="stage-grid">
+                            <div class="stage-card">
+                                <div class="stage-img-wrapper">
+                                    <img id="rawImg" src="" alt="Raw Fingerprint" style="display: none;">
+                                    <span id="rawPlaceholder" class="stage-placeholder">No Image Loaded</span>
+                                </div>
+                                <span class="stage-label">1. Raw Input Scan</span>
+                            </div>
+
+                            <div class="stage-card">
+                                <div class="stage-img-wrapper">
+                                    <img id="grayImg" src="" alt="Grayscale Resized" style="display: none;">
+                                    <span id="grayPlaceholder" class="stage-placeholder">Awaiting Analysis</span>
+                                </div>
+                                <span class="stage-label">2. Grayscale (128x128)</span>
+                            </div>
+
+                            <div class="stage-card">
+                                <div class="stage-img-wrapper">
+                                    <img id="claheImg" src="" alt="CLAHE Enhanced" style="display: none;">
+                                    <span id="clahePlaceholder" class="stage-placeholder">Awaiting Analysis</span>
+                                </div>
+                                <span class="stage-label">3. CLAHE Enhanced Ridges</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prediction Results Card -->
+                    <div id="resultCard" class="card prediction-result">
+                        <div class="card-header">
+                            <span class="card-title">🎯 Model Prediction Output</span>
+                            <span id="latencyValue" style="font-size: 0.82rem; color: var(--muted);">Latency: -- ms</span>
+                        </div>
+
+                        <div class="badge-card">
+                            <div class="badge-label">PREDICTED BLOOD GROUP</div>
+                            <div id="badgeValue" class="badge-value">--</div>
+                            <div id="confidenceValue" class="badge-sub">Confidence: --%</div>
+                            <div id="modelMetaValue" class="badge-meta">Model: FingerprintCNN</div>
+                        </div>
+
+                        <div>
+                            <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 8px;">Class Probability Distribution</h4>
+                            <div id="probList" class="prob-list">
+                                <!-- Bars populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 2: Dataset Explorer -->
+        <section id="tab-dataset" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📁 Dataset Overview & Cluster Architecture</span>
+                    <span id="statTotalImages" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">5,837 images</span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 18px;">
+                    The dataset contains <strong>5,837 high-resolution fingerprint scans</strong> structured into 8 blood group folders. Filenames follow the cluster format <code>cluster_&lt;cluster_id&gt;_&lt;sample_id&gt;.BMP</code>.
+                </p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 10px;">8-Class Distribution (ABO + Rh Factor)</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Blood Group</th>
+                                    <th>Sample Count</th>
+                                    <th>Proportion (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statsTbody8">
+                                <tr><td colspan="3" style="text-align: center; color: var(--muted);">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 10px;">ABO Standard 4-Class Distribution</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ABO Category</th>
+                                    <th>Sample Count</th>
+                                    <th>Proportion (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statsTbodyAbo">
+                                <tr><td colspan="3" style="text-align: center; color: var(--muted);">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Model Evaluation Benchmarks -->
+        <section id="tab-benchmarks" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📊 Comparative Model Evaluation (Held-Out Test Sets)</span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;">
+                    In accordance with SRS Functional Requirements <strong>FR-18 through FR-22</strong>, models are evaluated against unseen test data using Accuracy, Balanced Accuracy, Macro F1, and Inference Latency:
+                </p>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Model Architecture</th>
+                            <th>Target Mode</th>
+                            <th>Test Accuracy (%)</th>
+                            <th>Balanced Acc (%)</th>
+                            <th>Macro F1</th>
+                            <th>Avg Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="benchmarkTbody">
+                        <tr><td colspan="6" style="text-align: center; color: var(--muted);">Loading benchmarks...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 4: Literature & Research Context -->
+        <section id="tab-research" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📖 Research Questions & Academic Background</span>
+                </div>
+
+                <div style="font-size: 0.92rem; line-height: 1.7; color: var(--slate);">
+                    <h3 style="font-size: 1.05rem; color: var(--dark); margin: 12px 0 6px;">Research Questions (SRS Section 3.3)</h3>
+                    <ul>
+                        <li><strong>RQ1:</strong> Can a machine-learning or deep-learning model predict recorded ABO blood-group labels from fingerprint images with measurable classification performance?</li>
+                        <li><strong>RQ2:</strong> How reliably can model performance be evaluated on unseen participants, and what dataset limitations (pseudoreplication, sensor bias) affect the interpretation of its results?</li>
+                    </ul>
+
+                    <h3 style="font-size: 1.05rem; color: var(--dark); margin: 18px 0 6px;">Scientific Literature Survey</h3>
+                    <ol style="padding-left: 20px;">
+                        <li><strong>Rastogi et al. (2023):</strong> Cross-sectional study of 800 subjects in Eastern India; observed a statistically significant association between primary ridge patterns and ABO blood groups (p = 0.0003), but no significant association with Rh factor.</li>
+                        <li><strong>Bhan et al. (2026):</strong> Investigated 1,040 volunteers in Assam (p = 0.030), cautioning against pseudoreplication and emphasizing that statistical significance at a population level does not establish deterministic individual clinical prediction.</li>
+                        <li><strong>Chaudhary et al. (2017):</strong> Studied 700 participants at Manipal Teaching Hospital and found <em>no</em> statistically significant association (p > 0.05), highlighting population variability and the necessity of empirical validation.</li>
+                        <li><strong>Sachan et al. (2026):</strong> Evaluated deep learning architectures (LeNet-5, AlexNet, VGG-16, ResNet-50) on 6,000 fingerprint samples.</li>
+                        <li><strong>Kavati et al. (2026):</strong> Deep Biometric Intelligence exploring CNNs and Vision Transformers for biometric blood group estimation.</li>
+                    </ol>
+
+                    <h3 style="font-size: 1.05rem; color: var(--dark); margin: 18px 0 6px;">Academic Project Details</h3>
+                 
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

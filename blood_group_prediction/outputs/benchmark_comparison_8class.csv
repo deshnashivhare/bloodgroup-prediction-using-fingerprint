@@ -1,0 +1,4 @@
+Model Name,Target Type,Accuracy (%),Balanced Acc (%),Macro F1,Latency (ms/sample)
+Majority-Class Reference (Dummy),8CLASS,17.35%,12.50%,0.0370,0.05 ms
+Random Forest (HOG + Texture),8CLASS,87.44%,87.59%,0.8790,0.28 ms
+FingerprintCNN (Deep Learning),8CLASS,13.01%,12.50%,0.0288,42.57 ms
